@@ -1,0 +1,25 @@
+/* Over the notes, so it works with any theme; it never takes a click. */
+.snow-rain-sky {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 20;
+}
+
+/* The same near-black as live-sky in Claude Code, in the dark mode only. --bg1 to 3 are the Minimal theme's. */
+body.theme-dark.snow-rain-black {
+  --bg1: #191919 !important;
+  --bg2: #191919 !important;
+  --background-primary: #191919 !important;
+  --background-primary-alt: #202020 !important;
+  --background-secondary: #191919 !important;
+  --background-secondary-alt: #191919 !important;
+  --titlebar-background: #191919 !important;
+  --titlebar-background-focused: #191919 !important;
+  --tab-container-background: #191919 !important;
+  --tab-background-active: #191919 !important;
+  --ribbon-background: #191919 !important;
+  --ribbon-background-collapsed: #191919 !important;
+}
