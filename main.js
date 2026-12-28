@@ -1001,15 +1001,22 @@ class Sky {
   }
 
   drawStage(step) {
-    const { stage, floorPen: pen, scale } = this
+    const { stage, floorPen: pen, scale, hand } = this
     const was = this.ground
     // The panes at the sides open and close, so the notes move.
     if (this.place() && was.width !== this.ground.width) stage.resize(this.ground.width)
-    if (step) stage.step(step, this.hand)
+    // What is held stops at the edges of the notes; only what is thrown goes past them.
+    const edge = this.isHolding ? Math.min(28, this.ground.width / 2) : -Infinity
+    if (step) stage.step(step, { ...hand, x: clamp(hand.x, edge, this.ground.width - edge) })
     pen.setTransform(1, 0, 0, 1, 0, 0)
     pen.clearRect(0, 0, this.floor.width, this.floor.height)
     pen.setTransform(scale, 0, 0, -scale, this.ground.left * scale, this.ground.bottom * scale)
+    pen.save()
+    pen.beginPath()
+    pen.rect(0, 0, this.ground.width, this.height)
+    pen.clip()
     stage.draw(pen, document.body.classList.contains('theme-dark') ? 'dark' : 'light')
+    pen.restore()
   }
 
   /** Tells the pool of the drops that reached it since the last frame. */

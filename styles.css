@@ -39,6 +39,12 @@ body.theme-dark.snow-rain-play-rain:not(.is-mobile) .status-bar {
   color: var(--text-muted);
 }
 
+/* Under the pointer an item gets a ground of its own: its text turns white there, and so is the snow. */
+body.snow-rain-play:not(.is-mobile) .status-bar .status-bar-item:is(.mod-clickable, .plugin-sync, .plugin-editor-status):hover {
+  background-color: var(--background-primary) !important;
+  color: var(--text-normal);
+}
+
 /* The same near-black as live-sky in Claude Code, in the dark mode only. --bg1 to 3 are the Minimal theme's. */
 body.theme-dark.snow-rain-black {
   --bg1: #191919 !important;
