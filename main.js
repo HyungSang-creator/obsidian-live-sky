@@ -463,6 +463,8 @@ class Drift {
       pen.fillStyle = shade(217, 119, 87)
       pen.beginPath()
       pen.arc(x, y - 0.06, 0.115, 0, 7)
+      pen.fill()
+      pen.beginPath()
       pen.moveTo(x + ax, y - 0.06 + ay)
       pen.lineTo(x + nx, y + ny)
       pen.lineTo(x - ax, y - 0.06 - ay)

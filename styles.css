@@ -23,17 +23,19 @@ body.snow-rain-reach .status-bar {
   cursor: grab;
 }
 
-/* The snow and the water run on behind the status bar, in a gray that reads on both the snow and the ground. */
-body.snow-rain-play .status-bar {
+/* The snow and the water run on behind the status bar, in a gray that reads on both the snow and the ground.
+   :not(.is-mobile) is there to outweigh themes, such as Minimal, that color the bar themselves. */
+body.snow-rain-play:not(.is-mobile) .status-bar {
   background-color: transparent;
   border-color: transparent;
 }
 
-body.theme-dark.snow-rain-play-snow .status-bar {
+body.theme-dark.snow-rain-play-snow:not(.is-mobile) .status-bar {
   color: #7a7a7a;
 }
 
-body.theme-dark.snow-rain-play-rain .status-bar {
+body.theme-light.snow-rain-play:not(.is-mobile) .status-bar,
+body.theme-dark.snow-rain-play-rain:not(.is-mobile) .status-bar {
   color: var(--text-muted);
 }
 
