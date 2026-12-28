@@ -18,8 +18,23 @@
   z-index: 14;
 }
 
-body.snow-rain-reach .workspace-split.mod-root * {
+body.snow-rain-reach .workspace-split.mod-root *,
+body.snow-rain-reach .status-bar {
   cursor: grab;
+}
+
+/* The snow and the water run on behind the status bar, in a gray that reads on both the snow and the ground. */
+body.snow-rain-play .status-bar {
+  background-color: transparent;
+  border-color: transparent;
+}
+
+body.theme-dark.snow-rain-play-snow .status-bar {
+  color: #7a7a7a;
+}
+
+body.theme-dark.snow-rain-play-rain .status-bar {
+  color: var(--text-muted);
 }
 
 /* The same near-black as live-sky in Claude Code, in the dark mode only. --bg1 to 3 are the Minimal theme's. */

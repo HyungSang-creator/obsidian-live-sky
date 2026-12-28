@@ -873,6 +873,7 @@ class Sky {
     document.body.appendChild(this.floor)
     this.floorPen = this.floor.getContext('2d')
     this.sizeFloor()
+    document.body.classList.add('snow-rain-play', `snow-rain-play-${this.kind}`)
     window.addEventListener('pointermove', this.point, true)
     window.addEventListener('pointerdown', this.press, true)
     window.addEventListener('pointerup', this.lift, true)
@@ -895,6 +896,7 @@ class Sky {
     this.stage = this.floor = null
     this.isHolding = this.isHushed = false
     this.reach(false)
+    document.body.classList.remove('snow-rain-play', 'snow-rain-play-snow', 'snow-rain-play-rain')
   }
 
   /** Finds where the notes are; false when they are nowhere to be seen. */
@@ -921,7 +923,8 @@ class Sky {
   /** Whether the pointer is on something to play with, and not on a button or a menu over it. */
   isFor({ target, pointerType }) {
     if (pointerType === 'touch' || !target.closest) return false
-    if (!target.closest('.workspace-split.mod-root') || target.closest('button, input, select, textarea, .clickable-icon')) return false
+    if (!target.closest('.workspace-split.mod-root, .status-bar')) return false
+    if (target.closest('button, input, select, textarea, .clickable-icon, .mod-clickable')) return false
     return this.stage.takes(this.hand.x, this.hand.y)
   }
 
