@@ -100,7 +100,8 @@ const BIGGEST = 29
 const DUST = 1.2
 /** A landing faster than this breaks a ball. */
 const BREAKS = 480
-const DEEPEST = 60
+/** About as high as a mound gets: the higher, the flatter it lies and the faster it packs down. */
+const HIGHEST = 72
 const GRAVITY = 1300
 
 /**
@@ -109,8 +110,8 @@ const GRAVITY = 1300
  */
 class Drift {
   constructor(width) {
-    this.width = width
-    this.pile = Float32Array.from({ length: COLUMNS }, (_, c) => this.roof(((c + 0.5) / COLUMNS) * width) * 0.45)
+    this.shape(width)
+    this.pile = this.full.map((full) => full * 0.45)
     this.balls = []
     this.held = null
     this.bits = []
@@ -119,12 +120,22 @@ class Drift {
 
   resize(width) {
     for (const ball of this.balls) ball.x *= width / this.width
+    this.shape(width)
+  }
+
+  /** Works out, column by column, how deep falling snow gets and how steeply a mound can lie. */
+  shape(width) {
     this.width = width
+    const wide = width / COLUMNS
+    this.full = Float32Array.from({ length: COLUMNS }, (_, c) => this.roof((c + 0.5) * wide))
+    // What a mound's top would be if it lay level: rolling, never a straight line.
+    this.lay = this.full.map((full, c) => 1.3 * (full - 25) + 4 * Math.sin(c * wide * 0.027 + 0.5) + 1.5 * Math.sin(c * wide * 0.063))
+    this.steep = this.full.map((_, c) => 0.5 * wide * (1 + 0.3 * Math.sin(c * wide * 0.09) * Math.sin(c * wide * 0.031 + 1)))
   }
 
   /** The deepest snow falling alone gets, here and there. */
   roof(x) {
-    return 0.6 * (42 + 5 * Math.sin(x * 0.0173 + 0.6) + 3.4 * Math.sin(x * 0.041 + 2) + 3 * Math.sin(x * 0.0071 + 4))
+    return 25 + 3.4 * Math.sin(x * 0.0173 + 0.6) + 2 * Math.sin(x * 0.041 + 2) + 4.4 * Math.sin(x * 0.0071 + 4)
   }
 
   /** How deep the snow lies at `x`. */
@@ -152,7 +163,7 @@ class Drift {
   takes(x, y) {
     if (this.ballAt(x, y)) return true
     const deep = this.depth(x)
-    return this.balls.length < BALLS && x > 4 && x < this.width - 4 && deep > 1.6 && y > 0 && y < deep + 2
+    return this.balls.length < BALLS && x > 4 && x < this.width - 4 && deep > 1.6 && y > 0 && y < deep + 4
   }
 
   covers(x, y) {
@@ -358,16 +369,43 @@ class Drift {
       const x = ((c + 0.5) / COLUMNS) * this.width
       const level = (old[Math.max(0, c - 1)] + old[Math.min(COLUMNS - 1, c + 1)]) / 2
       let deep = old[c] + (level - old[c]) * clamp((Math.abs(level - old[c]) - 0.12) * 1.5, 0, 0.45)
-      const full = this.roof(x)
+      const full = this.full[c]
       if (deep < full) deep = Math.min(full, deep + 0.34 * h * Math.min(1, 0.15 + (1.4 * (full - deep)) / full))
       for (const { snow, at, by } of this.slides) {
         const heap = (share, off, wide) => (share * Math.exp(-0.5 * ((x - at - off) / wide) ** 2)) / (wide * 2.507)
-        deep += snow * 0.85 * (heap(0.5, 0, 38) + heap(0.26, -34 - 30 * by, 26) + heap(0.24, 66 - 34 * by, 30)) * (h / 0.4)
+        deep += snow * 0.85 * (heap(0.5, 0, 52) + heap(0.26, -50 - 40 * by, 38) + heap(0.24, 92 - 44 * by, 44)) * (h / 0.4)
       }
-      pile[c] = clamp(deep, 0, DEEPEST)
+      // More than falls by itself packs down in time.
+      if (deep > full) deep -= (deep - full) * 0.03 * h
+      const high = HIGHEST + this.lay[c]
+      if (deep > high) deep -= (deep - high) * Math.min(1, 3 * h)
+      pile[c] = Math.max(0, deep)
     }
+    this.slump()
     for (const slide of this.slides) slide.left -= h
     this.slides = this.slides.filter((slide) => slide.left > 0)
+  }
+
+  /** Snow heaped up too steeply slides down to its sides, and none of it is lost. */
+  slump() {
+    const { pile, full, steep, lay } = this
+    for (let turn = 0; turn < 90; turn++) {
+      let isStill = true
+      // Every other pair at a time, so that neither side goes first.
+      for (let c = turn % 2; c < COLUMNS - 1; c += 2) {
+        const [from, to] = pile[c] - lay[c] > pile[c + 1] - lay[c + 1] ? [c, c + 1] : [c + 1, c]
+        const spare = pile[from] - full[from]
+        if (spare <= 0) continue
+        const high = pile[from] - lay[from]
+        const over = high - (pile[to] - lay[to]) - steep[from] * Math.sqrt(clamp(1 - high / HIGHEST, 0, 1))
+        if (over <= 0.01) continue
+        const move = Math.min(spare, over / 2)
+        pile[from] -= move
+        pile[to] += move
+        isStill = false
+      }
+      if (isStill && turn) return
+    }
   }
 
   draw(pen, tone) {
@@ -1001,13 +1039,11 @@ class Sky {
   }
 
   drawStage(step) {
-    const { stage, floorPen: pen, scale, hand } = this
+    const { stage, floorPen: pen, scale } = this
     const was = this.ground
     // The panes at the sides open and close, so the notes move.
     if (this.place() && was.width !== this.ground.width) stage.resize(this.ground.width)
-    // What is held stops at the edges of the notes; only what is thrown goes past them.
-    const edge = this.isHolding ? Math.min(28, this.ground.width / 2) : -Infinity
-    if (step) stage.step(step, { ...hand, x: clamp(hand.x, edge, this.ground.width - edge) })
+    if (step) stage.step(step, this.hand)
     pen.setTransform(1, 0, 0, 1, 0, 0)
     pen.clearRect(0, 0, this.floor.width, this.floor.height)
     pen.setTransform(scale, 0, 0, -scale, this.ground.left * scale, this.ground.bottom * scale)
