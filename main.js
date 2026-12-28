@@ -519,6 +519,8 @@ const FULL = 24
 const WIDE = 45
 const TALL = 27
 const GRIP = 36
+/** How far the boat's peak stands out of the water: a press up to there opens the umbrella. */
+const MAST = 27
 /** A fall into the water faster than this turns the boat right over. */
 const FLIPS = 560
 /** How far rain drifts sideways for each point it falls. */
@@ -574,7 +576,7 @@ class Pool {
 
   takes(x, y) {
     if (this.isOnUmbrella(x, y) || this.isOnBoat(x, y)) return true
-    return !this.umbrella.set && x > 0 && x < this.width && y > 0 && y < this.surface(x) + 10
+    return !this.umbrella.set && x > 0 && x < this.width && y > 0 && y < this.surface(x) + MAST
   }
 
   covers(x, y) {
