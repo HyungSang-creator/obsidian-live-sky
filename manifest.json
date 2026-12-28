@@ -1,9 +1,10 @@
 {
   "id": "snow-rain-sky",
   "name": "Live Sky",
-  "version": "0.2.0",
-  "minAppVersion": "1.4.0",
-  "description": "Light falling snow or rain over your notes. It can follow the real weather.",
+  "version": "1.0.0",
+  "minAppVersion": "1.8.7",
+  "description": "Show light snow or rain falling over your notes, or follow the real weather in your city.",
   "author": "HyungSang-creator",
-  "isDesktopOnly": false
+  "isDesktopOnly": false,
+  "authorUrl": "https://github.com/HyungSang-creator"
 }

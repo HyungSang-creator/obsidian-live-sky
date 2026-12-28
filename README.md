@@ -19,9 +19,11 @@ It never blocks a click, and it stops drawing while the window is hidden.
 
 ## Install
 
-It is not in Obsidian's community plugin list, so add it by hand:
+In Obsidian, open **Settings → Community plugins → Browse** and search for **Live Sky**.
 
-1. Download `main.js`, `manifest.json` and `styles.css` from this repository.
+If it isn't there yet, add it by hand:
+
+1. Download `main.js`, `manifest.json` and `styles.css` from the [latest release](https://github.com/HyungSang-creator/obsidian-live-sky/releases/latest).
 2. Put them in `<your vault>/.obsidian/plugins/snow-rain-sky/`.
 3. Restart Obsidian and turn on **Live Sky** in **Settings → Community plugins**.
 
@@ -43,6 +45,8 @@ In Weather mode the plugin asks [Open-Meteo](https://open-meteo.com/) for the we
 
 ## Good to know
 
-Made and tested on a Mac. It has not been tested on phones.
+- Made and tested on a Mac. It has not been tested on phones.
+- It shows in Obsidian's main window, not in notes popped out into their own.
+- The weather is [data by Open-Meteo.com](https://open-meteo.com/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Its free service is for non-commercial use.
 
 Not affiliated with Obsidian or Anthropic. MIT license.

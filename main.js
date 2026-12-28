@@ -1,10 +1,9 @@
 'use strict'
-const { Plugin, PluginSettingTab, Setting, Notice, requestUrl } = require('obsidian')
+const { Plugin, PluginSettingTab, Setting, Notice, getLanguage, requestUrl } = require('obsidian')
 
 const CHECK_EVERY = 10 * 60 * 1000
 const FRAME = 1000 / 30
-// Obsidian keeps its own language here; English is the one it doesn't write down.
-const isKorean = window.localStorage.getItem('language') === 'ko'
+const isKorean = getLanguage() === 'ko'
 const say = (english, korean) => (isKorean ? korean : english)
 const NAMES = { snow: say('Snow', '눈'), rain: say('Rain', '비'), weather: say('Weather', '날씨') }
 const DEFAULTS = { mode: 'weather', strength: 100, isBlack: true, place: { name: say('Seoul', '서울'), lat: 37.57, lon: 126.98 } }
@@ -102,7 +101,7 @@ class Sky {
   }
 
   remove() {
-    cancelAnimationFrame(this.frame)
+    window.cancelAnimationFrame(this.frame)
     window.removeEventListener('resize', this.resize)
     document.removeEventListener('visibilitychange', this.wake)
     if (this.canvas) this.canvas.remove()
@@ -121,13 +120,13 @@ class Sky {
   }
 
   wake() {
-    cancelAnimationFrame(this.frame)
+    window.cancelAnimationFrame(this.frame)
     this.last = 0
-    if (this.canvas && !document.hidden) this.frame = requestAnimationFrame(this.tick)
+    if (this.canvas && !document.hidden) this.frame = window.requestAnimationFrame(this.tick)
   }
 
   tick(now) {
-    this.frame = requestAnimationFrame(this.tick)
+    this.frame = window.requestAnimationFrame(this.tick)
     if (this.last && now - this.last < FRAME - 2) return
     const step = this.last ? Math.min((now - this.last) / 1000, 0.1) : 0
     this.last = now
@@ -293,7 +292,7 @@ class SkyTab extends PluginSettingTab {
           await plugin.saveData(plugin.settings)
           this.display()
           new Notice((await plugin.follow()) || say(`City set to ${place.name}.`, `지역을 ${place.name}(으)로 바꿨어요.`))
-        } catch (error) {
+        } catch {
           new Notice(say("Couldn't look the city up. Check your connection.", '지역을 찾지 못했어요. 인터넷 연결을 확인해 주세요.'))
         }
       }))
