@@ -11,6 +11,12 @@ The Obsidian sibling of [live-sky](https://github.com/HyungSang-creator/live-sky
 
 It never blocks a click, and it stops drawing while the window is hidden.
 
+![Snow falling over a note](images/snow.gif)
+
+![Rain falling over a note](images/rain.gif)
+
+*Simulated: drawn with the plugin's own code over a sample page, not Obsidian itself.*
+
 ## Install
 
 It is not in Obsidian's community plugin list, so add it by hand:
